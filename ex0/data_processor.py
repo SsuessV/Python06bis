@@ -1,18 +1,18 @@
 from abc import ABC, abstractmethod
-from typing import Any
+import typing
 
 
 class DataProcessor(ABC):
-    def __init__(self):
-        self.storage = []
+    def __init__(self) -> None:
+        self.storage: list[str] = []
         self.index = 0
 
     @abstractmethod
-    def validate(self, data: Any) -> bool:
+    def validate(self, data: typing.Any) -> bool:
         pass
 
     @abstractmethod
-    def ingest(self, data: Any) -> None:
+    def ingest(self, data: typing.Any) -> None:
         pass
 
     def output(self) -> tuple[int, str]:
@@ -25,7 +25,7 @@ class DataProcessor(ABC):
 
 
 class NumericProcessor(DataProcessor):
-    def validate(self, data: Any) -> bool:
+    def validate(self, data: typing.Any) -> bool:
         if isinstance(data, (int, float)):
             return True
         if isinstance(data, list):
@@ -46,7 +46,7 @@ class NumericProcessor(DataProcessor):
 
 
 class TextProcessor(DataProcessor):
-    def validate(self, data: Any) -> bool:
+    def validate(self, data: typing.Any) -> bool:
         if isinstance(data, str):
             return True
         if isinstance(data, list):
@@ -65,7 +65,7 @@ class TextProcessor(DataProcessor):
 
 
 class LogProcessor(DataProcessor):
-    def validate(self, data: Any) -> bool:
+    def validate(self, data: typing.Any) -> bool:
         if isinstance(data, dict):
             return all(isinstance(key, str) and
                        isinstance(value, str) for key, value in data.items())
@@ -81,8 +81,9 @@ class LogProcessor(DataProcessor):
         else:
             listed_data = list(data)
 
-        convert_to_str = [f"{item['log_level']}: "
-                          "{item['log_message']}" for item in listed_data]
+        convert_to_str = [
+            f"{item['log_level']}: {item['log_message']}"
+            for item in listed_data]
         self.storage.extend(convert_to_str)
 
 
@@ -118,7 +119,7 @@ if __name__ == '__main__':
     print()
     print("Trying Log Processor...")
     log_processor = LogProcessor()
-    print(f" Trying to validate input 'Hello':"
+    print(f" Trying to validate input 'Hello': "
           f"{log_processor.validate('Hello')}")
     data = [{'log_level': 'NOTICE', 'log_message': 'Connection to server'},
             {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}]
